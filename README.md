@@ -5,18 +5,18 @@
 ![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E?logo=ros&logoColor=white)
 ![Hardware](https://img.shields.io/badge/Raspberry%20Pi%205%20%2B%20Pico-LiDAR%20%2B%20camera-C51A4A?logo=raspberrypi&logoColor=white)
 
-A small differential-drive robot that maps an unknown maze with its own particle-filter SLAM, explores it on its own, patrols AprilTag checkpoints after being dropped at a random spot, and uses a forklift to find, pick up and stack crates. It runs on a Raspberry Pi 5 with a Pico for wheel control, a 2D LiDAR and a camera.
+A differential-drive robot that maps an unknown maze with its own particle-filter SLAM, explores it, patrols AprilTag checkpoints after being dropped at a random spot, and finds and stacks crates with a forklift.
 
-This was the Botlab project for **ROB 550: Robotic Systems Laboratory** at the University of Michigan (Fall 2026), built by a four-person team: Hsiang-Yu (Rich) Kung, Tim William Bense, YuTang Huang and Pranav Jha. **My part:** I did most of the team's software work and built most of the autonomy stack the robot ran in competition: the gyro-fused odometry and the firmware timing fix, SLAM tuning, A* smoothing and frontier exploration, global localization, the AprilTag patrol, the Event 3 survey and pick-and-stack mission, and offline simulators for Events 2 and 3. My teammates shared the checkpoint work, contributed to the events, and designed the forklift mechanism and its servo drive.
+**3rd of 11 teams, 1,150 / 1,200 points** · ROB 550 Botlab, University of Michigan, Fall 2026 · team of 4 · **My part:** most of the software, from SLAM and exploration to the event missions and offline simulators ([details](#team)).
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Overhead view of the warehouse maze: the MBot carries an AprilTag crate through a doorway and stacks it on the matching crate next to two finished stacks" width="560">
+  <img src="docs/media/demo.gif" alt="Overhead view of the warehouse maze: the MBot carries an AprilTag crate through a doorway and stacks it on the matching crate next to two finished stacks" width="480">
   <br><sub>Event 3 competition run on Dec 16, real robot, phone video sped up 6×. The robot carries a crate to its matching partner and stacks it.</sub>
 </p>
 
 ## Competition result
 
-The team scored **1,150 of 1,200 points and placed 3rd of 11 teams**, with every event run autonomously.
+Every event ran autonomously.
 
 | Event | Task | Score |
 |---|---|---|
@@ -47,21 +47,21 @@ The team scored **1,150 of 1,200 points and placed 3rd of 11 teams**, with every
 
 ## Videos
 
-**Event 3 competition run, overhead.** The robot surveys the maze, then picks and stacks crates one pair at a time.
+**Event 3 competition run, overhead (Dec 16, sped up 8×).** The robot surveys the maze, then picks and stacks crates one pair at a time.
 
-<!-- VIDEO: event3_run_8x.mp4 — Event 3 competition run on Dec 16, real robot, sped up 8× -->
+https://github.com/user-attachments/assets/80b314b6-f78e-4792-a9ba-32193f5798ec
 
-**Forklift pickup test.** The robot lines up with an odd-numbered tag on the crate's slotted face, slides the forks in and lifts.
+**Forklift pickup test (Dec 13, real time).** The robot lines up with an odd-numbered tag on the crate's slotted face, slides the forks in and lifts.
 
-<!-- VIDEO: forklift_pickup_test.mp4 — pickup test on Dec 13, real robot, real time -->
+https://github.com/user-attachments/assets/4b33c7ef-d6c5-4236-9c63-2cdf49eded56
 
-**Event 1 speed run.** Start → End → Start on the competition course.
+**Event 1 speed run (Dec 12, real time).** Start → End → Start on the course.
 
-<!-- VIDEO: event1_speed_run.mp4 — Dec 12, real robot, real time -->
+https://github.com/user-attachments/assets/715931ea-246e-4637-9074-e4d81f976e9f
 
-**Checkpoint 3 maze run.**
+**Checkpoint 3 maze run (Dec 1, sped up 3×).**
 
-<!-- VIDEO: checkpoint3_maze_3x.mp4 — Dec 1, real robot, sped up 3× -->
+https://github.com/user-attachments/assets/4d598ffb-ce52-4784-b838-41c59324c8ca
 
 ## System overview
 
@@ -92,7 +92,7 @@ flowchart LR
     MIS --> LIFT
 ```
 
-Every event uses the same stack. The Pico closes the wheel-speed loop and publishes wheel odometry and the IMU. On the Pi, gyro-fused odometry feeds SLAM, A* plans on the SLAM map, and a rotate-translate-rotate controller drives the waypoints. The events differ only in the mission node on top: a fixed route for Event 1, exploration plus a tag patrol for Event 2, and a survey plus pick-and-stack for Event 3.
+Every event uses the same stack, running on a Raspberry Pi 5 with a Pico for wheel control, a 2D LiDAR and a camera. The Pico closes the wheel-speed loop and publishes wheel odometry and the IMU. On the Pi, gyro-fused odometry feeds SLAM, A* plans on the SLAM map, and a rotate-translate-rotate controller drives the waypoints. The events differ only in the mission node on top: a fixed route for Event 1, exploration plus a tag patrol for Event 2, and a survey plus pick-and-stack for Event 3.
 
 ## Design decisions and lessons
 
@@ -136,6 +136,8 @@ The source code is not public because this is a course project. It is available 
 
 ## Team
 
-Hsiang-Yu (Rich) Kung · Tim William Bense · YuTang Huang · Pranav Jha. I built most of the autonomy software listed above. My teammates shared the checkpoint work, contributed to the events, and designed and built the forklift mechanism and its servo drive.
+Hsiang-Yu (Rich) Kung · Tim William Bense · YuTang Huang · Pranav Jha.
+
+**My part:** I did most of the team's software work and built most of the autonomy stack the robot ran in competition: the gyro-fused odometry and the firmware timing fix, SLAM tuning, A* smoothing and frontier exploration, global localization, the AprilTag patrol, the Event 3 survey and pick-and-stack mission, and offline simulators for Events 2 and 3. My teammates shared the checkpoint work, contributed to the events, and designed and built the forklift mechanism and its servo drive.
 
 Thanks to the ROB 550 course staff for the MBot hardware, the firmware and ROS starter code, and the competition arenas.
