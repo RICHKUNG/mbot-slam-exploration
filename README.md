@@ -45,24 +45,6 @@ Every event ran autonomously.
   </tr>
 </table>
 
-## Videos
-
-**Event 3 competition run, overhead (Dec 16, sped up 8×).** The robot surveys the maze, then picks and stacks crates one pair at a time.
-
-https://github.com/user-attachments/assets/80b314b6-f78e-4792-a9ba-32193f5798ec
-
-**Forklift pickup test (Dec 13, real time).** The robot lines up with an odd-numbered tag on the crate's slotted face, slides the forks in and lifts.
-
-https://github.com/user-attachments/assets/4b33c7ef-d6c5-4236-9c63-2cdf49eded56
-
-**Event 1 speed run (Dec 12, real time).** Start → End → Start on the course.
-
-https://github.com/user-attachments/assets/715931ea-246e-4637-9074-e4d81f976e9f
-
-**Checkpoint 3 maze run (Dec 1, sped up 3×).**
-
-https://github.com/user-attachments/assets/4d598ffb-ce52-4784-b838-41c59324c8ca
-
 ## System overview
 
 ```mermaid
@@ -125,6 +107,24 @@ For Level 3 of Event 2 the robot starts at an unknown spot in a maze whose corri
 - **The loaded robot is wide.** With a crate on the forks the robot needs much more room than when empty, so some pickups are rejected before the robot moves.
 - **Event 3 lost 50 points** on the fourth pair, which was pushed against its partner but not stacked.
 - **Next steps:** re-tune the wheel base against the gyro, add a check that rejects a tag-based pose seed if the first scans disagree, and measure accuracy against an external reference.
+
+## Videos
+
+**Event 3 competition run, overhead (Dec 16, sped up 8×).** The robot surveys the maze, then picks and stacks crates one pair at a time.
+
+https://github.com/user-attachments/assets/80b314b6-f78e-4792-a9ba-32193f5798ec
+
+**Forklift pickup test (Dec 13, real time).** The robot lines up with an odd-numbered tag on the crate's slotted face, slides the forks in and lifts.
+
+https://github.com/user-attachments/assets/4b33c7ef-d6c5-4236-9c63-2cdf49eded56
+
+**Event 1 speed run (Dec 12, real time).** Start → End → Start on the course.
+
+https://github.com/user-attachments/assets/715931ea-246e-4637-9074-e4d81f976e9f
+
+**Checkpoint 3 maze run (Dec 1, sped up 3×).**
+
+https://github.com/user-attachments/assets/4d598ffb-ce52-4784-b838-41c59324c8ca
 
 ## Report
 
