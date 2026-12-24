@@ -7,7 +7,7 @@
 
 A differential-drive robot that maps an unknown maze with its own particle-filter SLAM, explores it, patrols AprilTag checkpoints after being dropped at a random spot, and finds and stacks crates with a forklift.
 
-**3rd of 11 teams, 1,150 / 1,200 points** · ROB 550 Botlab, University of Michigan, Fall 2026 · team of 4 · **My part:** most of the software, from SLAM and exploration to the event missions and offline simulators ([details](#team)).
+**3rd of 11 teams in the AM section, 1,150 / 1,200 points** · ROB 550 Botlab, University of Michigan, Fall 2026 · team of 4 · **My part:** most of the software, from SLAM and exploration to the event missions and offline simulators ([details](#team)).
 
 <p align="center">
   <img src="docs/media/demo.gif" alt="Overhead view of the warehouse maze: the MBot carries an AprilTag crate through a doorway and stacks it on the matching crate next to two finished stacks" width="480">
@@ -29,7 +29,7 @@ Every event ran autonomously.
 <table>
   <tr>
     <td width="46%"><img src="docs/media/odom_dt_fix.png" alt="Ratio of odometry distance to integrated wheel speed per run: about 0.92 before the firmware fix and 0.99 to 1.00 after it" width="100%"></td>
-    <td><b>A 7% odometry error that was a timing bug, not a wheel radius.</b><br>The robot overshot every long leg and hit a wall. The wheels measured 84 mm, as configured. The firmware computed wheel speeds with the measured loop time but integrated the pose with the nominal 10 ms, while the real loop ran about 10.7 ms. Integrating with the measured dt moved the distance ratio from <b>0.91–0.93 (11 runs) to 0.99–1.00 (59 runs)</b>.</td>
+    <td><b>A 7–9% odometry error that was a timing bug, not a wheel radius.</b><br>The robot overshot every long leg and hit a wall. The wheels measured 84 mm, as configured. The firmware computed wheel speeds with the measured loop time but integrated the pose with the nominal 10 ms, while the real loop was slower: the ratios below imply about 10.8–11.0 ms. Integrating with the measured dt moved the distance ratio from <b>0.91–0.93 (11 runs) to 0.99–1.00 (59 runs)</b>.</td>
   </tr>
   <tr>
     <td width="46%"><img src="docs/media/sim_replay.png" alt="Simulator replay of an Event 2 run on a recorded map: the robot's path through the maze, LiDAR rays and four AprilTag crates with their avoidance zones" width="100%"></td>
@@ -37,7 +37,7 @@ Every event ran autonomously.
   </tr>
   <tr>
     <td width="46%"><img src="docs/media/slam_maps.png" alt="Three maps of the same maze: odometry-only at 5 cm, odometry-only at 2 cm, and tuned SLAM at 2 cm with thinner, single walls" width="100%"></td>
-    <td><b>SLAM tuned by replay, not by eye.</b><br>We replayed one recording through our C++ SLAM 152 times and scored each setting on how well repeated wall hits lined up. In replay, the chosen setting moved the mean scan alignment error from <b>17.7 to 13.5 mm</b> and map F1 from <b>0.89 to 0.95</b>, and cut dropped scans from 27% to 0.3%. With 250 particles, total processing averages 124 ms per scan on the Pi, inside the 137 ms between scans.</td>
+    <td><b>SLAM tuned by replay, not by eye.</b><br>We replayed one recording through our C++ SLAM 152 times and scored each setting on how well repeated wall hits lined up. In replay, the chosen setting moved the mean scan alignment error from <b>17.7 to 13.5 mm</b> and map F1 from <b>0.89 to 0.95</b>, and cut dropped scans from 27% to 0.3%. With 250 particles, total processing averages 124 ms per scan on the Pi, inside the 137 ms between scans. That real-time replay on the Pi still lost 3.4% of scans, including those at the start and end of playback.</td>
   </tr>
   <tr>
     <td width="46%"><img src="docs/media/warehouse_survey.png" alt="Event 3 survey map with eight crates, their AprilTag IDs and face directions, and a table of positions" width="100%"></td>
@@ -83,10 +83,10 @@ Every event uses the same stack, running on a Raspberry Pi 5 with a Pico for whe
   <img src="docs/media/gyro_vs_odom.png" alt="Left: net rotation on five closed-loop Event 1 runs, gyro near 360 degrees and wheel odometry 384 to 389 degrees. Right: end-of-run heading gap to the gyro over 37 practice runs, large for wheel odometry and small for SLAM" width="640">
 </p>
 
-On the Event 1 loop the true net rotation is 360°. Across five runs the gyro read **360.0–362.9°** and the wheels read **383.8–389.3°**, and over 37 recorded practice runs of the events the wheels over-counted rotation by a median of 6%. Wall contacts made it worse: in one run the wheel heading went 23–28° wrong within 2 s while the gyro stayed within 5° of the walls. A small node now combines wheel distance with gyro heading and re-learns the gyro bias whenever the robot stands still. SLAM and the controller both run on this estimate, and nothing that used the old odometry frame had to change.
+On the Event 1 loop the true net rotation is 360°. Across five runs the gyro read **360.0–362.9°** and the wheels read **383.8–389.3°**, and over 37 recorded practice runs of the events the wheels over-counted rotation by a median of about 6% (the report calls these competition runs). By the end of a run the wheel heading was a median of **29.4°** away from the gyro, and the SLAM heading **2.8°**. Wall contacts made it worse: in one run the wheel heading went 23–28° wrong within 2 s while the gyro stayed within 5° of the walls. A small node now combines wheel distance with gyro heading and re-learns the gyro bias whenever the robot stands still. SLAM and the controller both run on this estimate, and nothing that used the old odometry frame had to change.
 
 ### Record every run, analyze every run
-Each run saves a bag, the exact code diff and a one-line ledger entry, and a script turns the bag into a report with automatic flags such as contact, SLAM lag, scan gaps and odometry-versus-gyro drift. Over the project that came to 117 recorded runs. The 7% distance error above and the SLAM latency below were both found this way, from numbers rather than from watching the robot.
+Each run saves a bag, the exact code diff and a one-line ledger entry, and a script turns the bag into a report with automatic flags such as contact, SLAM lag, scan gaps and odometry-versus-gyro drift. Over the project that came to 117 recorded runs. The 7–9% distance error above and the SLAM latency below were both found this way, from numbers rather than from watching the robot.
 
 ### Steer on a fresh pose, correct drift later
 In our first SLAM-driven run the robot rotated back and forth for 70 of 100 seconds and then hit a wall. SLAM itself was accurate. The problem was latency: each scan took about 150 ms to process, longer than the 133 ms between scans, so scans queued up and every map correction was published about 0.9 s late. The controller was steering on a pose almost a second old. We now process only the newest scan and build the pose from the latest map correction times the current odometry. SLAM lag fell from **0.9–1.6 s to about 0.19 s** median, and late corrections only delay the drift fix instead of the steering.
@@ -95,10 +95,13 @@ In our first SLAM-driven run the robot rotated back and forth for 70 of 100 seco
 The starter explorer treated a cell as free only at occupancy 0, which our probabilistic map almost never produces, so it found no frontiers. A first threshold of 15 failed on the robot: the explorer declared the maze finished at 91 s with the upper half never visited, because cells at the edge of the seen area, which the LiDAR hits the fewest times, sit at occupancy 20–45. Using the planner's own threshold of 50 means every known cell is either free or wall, and the explorer can no longer stop where the planner could still drive.
 
 ### Keep A*'s clearance when smoothing
-Shortcutting between A* waypoints let the robot hug walls, and it hit one. A shortcut is now accepted only if it keeps the clearance of the section it replaces, minus 2 cm, and never less than 15 cm. On a recorded return through the maze the planned path never came closer than **21 cm** to a wall cell, against the 12 cm robot radius.
+Shortcutting between A* waypoints let the robot hug walls, and it hit one. A shortcut is now accepted only if it keeps the clearance of the section it replaces, minus 2 cm, and never less than 15 cm. On a recorded return through the maze the planned path never came closer than **21 cm** to a wall cell, against the 12 cm robot radius. The driven path came within 19 cm, and the robot finished 5.1 cm from its start by its own SLAM estimate.
 
 ### Use the tags to recover, the LiDAR to refine
 For Level 3 of Event 2 the robot starts at an unknown spot in a maze whose corridors look alike. A global particle filter samples poses in free space and scores them against the first scan. The first known AprilTag seen within 1 m gives a direct pose estimate, which is handed to the particle filter as an initial pose so the LiDAR can refine it. The robot completed the Level 3 patrol on competition day.
+
+### Leave room for the forks
+My teammates' forklift lifts a carriage with one servo, an 18-tooth pinion and a fixed rack. Two things limited stacking. Without ballast the robot pitched forward too far to stack, so a **200 g counterweight** now sits 87 mm behind the axle. And with a 5 mm sideways offset the fork tips still enter the slots, but the wider roots catch because they have only **3.25 mm** of clearance on each side. Lining up for a pickup therefore has to be far more precise than driving the maze.
 
 ## Limitations and next steps
 
@@ -128,7 +131,7 @@ https://github.com/user-attachments/assets/4d598ffb-ce52-4784-b838-41c59324c8ca
 
 ## Report
 
-The full write-up, with the motion model, the SLAM and planning details and the forklift drawings, is in [`report/botlab_report.pdf`](report/botlab_report.pdf).
+The team's final report (14 pages) is in [`report/botlab_report.pdf`](report/botlab_report.pdf). It covers wheel control, the motion and sensor models, SLAM tuning, planning, exploration, initial localization, and the forklift with its drawings and parts list. It does not cover the firmware timing fix, the SLAM latency fix, the event missions or the simulators; those numbers come from our run logs and simulator tests.
 
 ## Code
 
